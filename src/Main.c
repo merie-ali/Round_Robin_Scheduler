@@ -24,6 +24,13 @@ int main(int argc, char* argv[])
     const int quantum = atoi(argv[3]);
     const char* outputFileName = argv[4];
 
+    // Both values must be positive whole numbers
+    if (numProcesses < 1 || quantum < 1)
+    {
+        printf("The number of processes and the quantum must be 1 or higher.\n");
+        return 1;
+    }
+
     // Seed the random number generator
     srand(time(NULL));
 
@@ -48,6 +55,7 @@ int main(int argc, char* argv[])
 
     EvaluateAlgo();
 
+    destroySimulator(simulator);
     free(simulator);
     free(processes);
     fclose(inputFile);  // was missing before — you had `(void)(inputFile);` which does nothing

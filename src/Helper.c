@@ -32,12 +32,13 @@ int readProcessesData(FILE* sourceFile, Process_Struct* processes, const int num
     return 1;
 }
 
-void initQueue(Queue* queue, int numProcesses)
+void initQueue(Queue* queue, int capacity)
 {
-    queue->processes = malloc(numProcesses * sizeof(Process_Struct));
+    queue->processes = malloc(capacity * sizeof(Process_Struct));
     queue->front = 0;
     queue->rear = 0;
     queue->size = 0;
+    queue->capacity = capacity;
 }
 
 void enqueueArrivalQueue(ProcessSimulator* simulator, const Process_Struct* processes, const int numProcesses)
@@ -50,16 +51,28 @@ void enqueueArrivalQueue(ProcessSimulator* simulator, const Process_Struct* proc
 
 void createSimulator(ProcessSimulator* simulator, const Process_Struct* processes, const int numProcesses, int quantum)
 {
-    const int maxProcesses = 10000;
-    initQueue(&simulator->ArrivalQueue, maxProcesses);
-    initQueue(&simulator->CPUScheduler, maxProcesses);
-    initQueue(&simulator->DiskScheduler, maxProcesses);
-    initQueue(&simulator->CPUDevice, maxProcesses);
-    initQueue(&simulator->DiskDevice, maxProcesses);
+    // A queue never holds more than all the processes, and a device holds one at a time.
+    initQueue(&simulator->ArrivalQueue, numProcesses);
+    initQueue(&simulator->CPUScheduler, numProcesses);
+    initQueue(&simulator->DiskScheduler, numProcesses);
+    initQueue(&simulator->CPUDevice, 1);
+    initQueue(&simulator->DiskDevice, 1);
     simulator->clock = 0;
     simulator->quantum = quantum;
+    simulator->switchTimeLeft = 0;
+    simulator->sliceTimeLeft = 0;
+    simulator->diskTimeLeft = 0;
 
     enqueueArrivalQueue(simulator, processes, numProcesses);
+}
+
+void destroySimulator(ProcessSimulator* simulator)
+{
+    free(simulator->ArrivalQueue.processes);
+    free(simulator->CPUScheduler.processes);
+    free(simulator->DiskScheduler.processes);
+    free(simulator->CPUDevice.processes);
+    free(simulator->DiskDevice.processes);
 }
 
 void clearFile(const char fileName[15])
@@ -77,14 +90,14 @@ void clearFile(const char fileName[15])
 void enqueue(Queue* queue, Process_Struct process)
 {
     queue->processes[queue->rear] = process;
-    queue->rear++;
+    queue->rear = (queue->rear + 1) % queue->capacity;
     queue->size++;
 }
 
 Process_Struct dequeue(Queue* queue)
 {
     const Process_Struct process = queue->processes[queue->front];
-    queue->front++;
+    queue->front = (queue->front + 1) % queue->capacity;
     queue->size--;
 
     return process;

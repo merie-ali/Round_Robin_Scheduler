@@ -39,13 +39,14 @@ typedef struct
 /// Structure representing a queue data structure.
 ///
 /// This struct represents a queue data structure used for storing processes.
-/// It contains an array of processes, front and rear indices, and the size of the queue.
+/// It is a circular buffer: the front and rear indices wrap around to the start of the array.
 typedef struct
 {
     Process_Struct* processes; ///< Pointer to an array of processes.
     int front; ///< The index of the front element in the queue.
     int rear; ///< The index of the rear element in the queue.
     int size; ///< The current size of the queue.
+    int capacity; ///< The number of slots in the array.
 } Queue;
 
 /// Structure representing a process simulator.
@@ -61,6 +62,9 @@ typedef struct
     Queue ArrivalQueue; ///< The queue for storing arriving processes.
     Queue CPUScheduler; ///< The queue for CPU scheduling.
     Queue DiskScheduler; ///< The queue for disk scheduling.
+    int switchTimeLeft; ///< Ticks left before the CPU finishes switching to the process.
+    int sliceTimeLeft; ///< Ticks left in the current time slice.
+    int diskTimeLeft; ///< Ticks left in the current disk operation.
 } ProcessSimulator;
 
 #endif // DATA_STRUCTURE_H

@@ -18,6 +18,9 @@
 #define MEAN_DISK_TIME 5.0
 #define STDDEV_DISK_TIME 0.5
 
+/// Clock ticks the CPU spends switching to a process before that process can run.
+#define CONTEXT_SWITCH_TIME 1
+
 /// Reads process data from a source file and populates an array of Process_Struct.
 ///
 /// This function reads process data from a source file and populates an array of Process_Struct
@@ -46,8 +49,8 @@ int readProcessesData(FILE* sourceFile, Process_Struct* processes, int numProces
 ///    1. **malloc:** Returns a pointer to the allocated memory block or NULL if the allocation fails.
 ///
 /// @param queue A pointer to the Queue structure to be initialized.
-/// @param numProcesses The number of processes in the queue.
-void initQueue(Queue* queue, int numProcesses);
+/// @param capacity The largest number of processes the queue can hold at one time.
+void initQueue(Queue* queue, int capacity);
 
 
 /// Enqueues the processes from an array into the arrival queue of a ProcessSimulator.
@@ -71,6 +74,15 @@ void enqueueArrivalQueue(ProcessSimulator* simulator, const Process_Struct* proc
 /// @param numProcesses The number of processes in the array.
 /// @param quantum The quantum value for the simulator.
 void createSimulator(ProcessSimulator* simulator, const Process_Struct* processes, int numProcesses, int quantum);
+
+
+/// Frees the memory held by the queues of a ProcessSimulator.
+///
+/// ## System Calls
+/// 1. **free:** Releases a block of memory. It returns nothing.
+///
+/// @param simulator A pointer to the ProcessSimulator. The structure itself is not freed.
+void destroySimulator(ProcessSimulator* simulator);
 
 
 /// Clears the content of a file.
