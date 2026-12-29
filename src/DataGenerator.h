@@ -28,8 +28,8 @@ int generatePoissonArrival(double lambda);
 /// Generates a random value according to the log-normal distribution.
 ///
 /// This function generates a random value that follows the log-normal distribution with the given
-/// mean and standard deviation. The algorithm used transforms the log-normal distribution into a
-/// normal distribution and then applies the inverse log transformation.
+/// mean and standard deviation. It draws a standard normal value with the Box-Muller method and
+/// takes the exponential of it.
 ///
 /// @param mean The mean of the log-normal distribution.
 /// @param stddev The standard deviation of the log-normal distribution.

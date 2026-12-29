@@ -67,7 +67,7 @@ void EvaluateAlgo()
             }
 
             // Create a process simulator
-            ProcessSimulator* simulator = malloc(numProcesses * sizeof(ProcessSimulator));
+            ProcessSimulator* simulator = malloc(sizeof(ProcessSimulator));
             createSimulator(simulator, processes, numProcesses, quantum);
 
             // Run the simulation.
@@ -76,6 +76,7 @@ void EvaluateAlgo()
             // Close the input file and free the allocated memory
             (void)fclose(inputFile);
             free(processes);
+            destroySimulator(simulator);
             free(simulator);
         }
     }

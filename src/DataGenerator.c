@@ -35,12 +35,14 @@ int generateLogNormal(const double mean, const double stddev)
     const double mu = log(mean * mean / sqrt(stddev * stddev + mean * mean));
     const double sigma = sqrt(log(1.0 + stddev * stddev / (mean * mean)));
 
-    // Generate a random value from the log-normal distribution
-    const double z = mu + sigma * (double)rand() / (double)RAND_MAX;
-    const double value = round(exp(z));
+    // Draw a standard normal value with the Box-Muller method. The +1 and +2 keep u1 above zero.
+    const double pi = acos(-1.0);
+    const double u1 = ((double)rand() + 1.0) / ((double)RAND_MAX + 2.0);
+    const double u2 = ((double)rand() + 1.0) / ((double)RAND_MAX + 2.0);
+    const double normal = sqrt(-2.0 * log(u1)) * cos(2.0 * pi * u2);
 
-    // Round the generated value to the nearest integer
-    return roundToNearestInteger(value);
+    // The exponential of a normal value follows the log-normal distribution
+    return roundToNearestInteger(exp(mu + sigma * normal));
 }
 
 void generateProcessesData(const char* inputFile, const int numProcesses, const int fileId)
@@ -65,6 +67,10 @@ void generateProcessesData(const char* inputFile, const int numProcesses, const 
 
         // Generate CPU time using a log-normal distribution
         cpuTime = generateLogNormal(MEAN_CPU_TIME, STDDEV_CPU_TIME);
+        if (cpuTime < 1)
+        {
+            cpuTime = 1; // every process needs the CPU for at least one tick
+        }
 
         // Generate disk time using a log-normal distribution
         diskTime = generateLogNormal(MEAN_DISK_TIME, STDDEV_DISK_TIME);
